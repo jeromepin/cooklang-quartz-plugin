@@ -62,6 +62,12 @@ describe("cooklangTextTransform — comment stripping", () => {
     // remain one paragraph, matching today's "does not flush paragraph" rule.
     expect(body.trim()).toBe("line one\nline two");
   });
+
+  it.each(["|---|---|", "> |:--|--:|", "--- | ---"])("keeps the table delimiter row %s", (row) => {
+    const src = withFrontmatter(`| a | b |\n${row}\n| 1 | 2 |`);
+    const result = cooklangTextTransform(src);
+    expect(result).toContain(`\n${row}\n`);
+  });
 });
 
 describe("cooklangTextTransform — section header sentinel", () => {
