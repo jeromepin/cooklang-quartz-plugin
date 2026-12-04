@@ -1,5 +1,5 @@
 import type { Node } from "unist";
-import type { RootContent } from "mdast";
+import type { FootnoteDefinition, RootContent } from "mdast";
 
 export type Quantity =
   | { kind: "scalar"; value: string }
@@ -59,8 +59,16 @@ export interface CooklangTemperatureNode extends Node {
   raw: string;
 }
 
+// Wraps one SectionBlock while the renderer converts the whole recipe in one toHast call.
+export interface CooklangBlockNode extends Node {
+  type: "cooklangBlock";
+  blockIndex: number;
+  children: RootContent[];
+}
+
 declare module "mdast" {
   interface RootContentMap {
+    cooklangBlock: CooklangBlockNode;
     cooklangIngredient: CooklangIngredientNode;
     cooklangCookware: CooklangCookwareNode;
     cooklangTimer: CooklangTimerNode;
@@ -91,6 +99,7 @@ export interface ParsedSection {
 
 export interface CooklangRecipe {
   sections: ParsedSection[];
+  footnoteDefinitions: FootnoteDefinition[];
 }
 
 // vfile augmentation — allows storing parsed recipe data in the vfile

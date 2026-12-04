@@ -3,7 +3,9 @@ import { toHast } from "mdast-util-to-hast";
 import type { Handlers } from "mdast-util-to-hast";
 import { visit } from "unist-util-visit";
 import type { Element, ElementContent, Nodes as HastNodes } from "hast";
+import type { Root as MdastRoot } from "mdast";
 import type {
+  CooklangBlockNode,
   CooklangCookwareNode,
   CooklangIngredientNode,
   CooklangRecipe,
@@ -44,15 +46,52 @@ const cooklangHandlers: Handlers = {
   },
 };
 
-function convertBlockChildren(block: SectionBlock): ElementContent[] {
-  const converted = toHast(block.mdastNode, { handlers: cooklangHandlers }) as HastNodes;
-  if (converted.type === "root") return converted.children as ElementContent[];
-  return [converted as ElementContent];
+interface ConvertedRecipe {
+  blockChildren: Map<SectionBlock, ElementContent[]>;
+  footnotes: Element | undefined;
 }
 
-function renderBlock(block: SectionBlock, stepNum: number | null): Element {
-  const children = convertBlockChildren(block);
+// Converts every block in a single toHast call: the footnote numbers and the footnote list
+// come from one toHast state, and a call for each block restarts them.
+function convertRecipe(recipe: CooklangRecipe): ConvertedRecipe {
+  const blocks = recipe.sections.flatMap((section) => section.blocks);
+  const blockChildren = new Map<SectionBlock, ElementContent[]>();
+  const handlers: Handlers = {
+    ...cooklangHandlers,
+    cooklangBlock(state, node: CooklangBlockNode) {
+      blockChildren.set(blocks[node.blockIndex]!, state.all(node) as ElementContent[]);
+      return undefined;
+    },
+  };
+  const root: MdastRoot = {
+    type: "root",
+    children: [
+      ...blocks.map(
+        (block, blockIndex): CooklangBlockNode => ({
+          type: "cooklangBlock",
+          blockIndex,
+          children: [block.mdastNode],
+        }),
+      ),
+      ...recipe.footnoteDefinitions,
+    ],
+  };
+  const converted = toHast(root, { handlers }) as HastNodes;
+  const footnotes =
+    converted.type === "root"
+      ? converted.children.find(
+          (child): child is Element =>
+            child.type === "element" && child.properties["dataFootnotes"] !== undefined,
+        )
+      : undefined;
+  return { blockChildren, footnotes };
+}
 
+function renderBlock(
+  block: SectionBlock,
+  children: ElementContent[],
+  stepNum: number | null,
+): Element {
   if (stepNum !== null) {
     const first = children[0];
     if (first && first.type === "element") {
@@ -304,6 +343,7 @@ export function buildRecipeHast(
     ingredientsNodes.unshift(h("h2", { id: "ingredients" }, labels.ingredients));
 
   // --- Instructions section ---
+  const { blockChildren, footnotes } = convertRecipe(recipe);
   const instructionsNodes: ElementContent[] = [
     h("h2", { id: "instructions" }, labels.instructions),
   ];
@@ -315,9 +355,11 @@ export function buildRecipeHast(
     let stepNum = 1;
     for (const block of section.blocks) {
       const num = block.numbered ? stepNum++ : null;
-      instructionsNodes.push(renderBlock(block, num));
+      instructionsNodes.push(renderBlock(block, blockChildren.get(block) ?? [], num));
     }
   }
+
+  if (footnotes) instructionsNodes.push(footnotes);
 
   return [metaHast, ...cookwareNodes, ...ingredientsNodes, ...instructionsNodes];
 }
