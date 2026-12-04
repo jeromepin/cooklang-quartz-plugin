@@ -1,5 +1,5 @@
 import { Node } from 'unist';
-import { RootContent } from 'mdast';
+import { RootContent, FootnoteDefinition } from 'mdast';
 
 type Quantity = {
     kind: "scalar";
@@ -49,8 +49,14 @@ interface CooklangTemperatureNode extends Node {
     type: "cooklangTemperature";
     raw: string;
 }
+interface CooklangBlockNode extends Node {
+    type: "cooklangBlock";
+    blockIndex: number;
+    children: RootContent[];
+}
 declare module "mdast" {
     interface RootContentMap {
+        cooklangBlock: CooklangBlockNode;
         cooklangIngredient: CooklangIngredientNode;
         cooklangCookware: CooklangCookwareNode;
         cooklangTimer: CooklangTimerNode;
@@ -74,6 +80,7 @@ interface ParsedSection {
 }
 interface CooklangRecipe {
     sections: ParsedSection[];
+    footnoteDefinitions: FootnoteDefinition[];
 }
 declare module "vfile" {
     interface DataMap {
@@ -83,4 +90,4 @@ declare module "vfile" {
 interface CooklangTransformerOptions {
 }
 
-export type { CooklangCookwareNode, CooklangIngredientNode, CooklangRecipe, CooklangTemperatureNode, CooklangTimerNode, CooklangTransformerOptions, DuplicateMode, IngredientModifier, ParseMode, ParsedCookware, ParsedIngredient, ParsedSection, ParsedTimer, Quantity, SectionBlock };
+export type { CooklangBlockNode, CooklangCookwareNode, CooklangIngredientNode, CooklangRecipe, CooklangTemperatureNode, CooklangTimerNode, CooklangTransformerOptions, DuplicateMode, IngredientModifier, ParseMode, ParsedCookware, ParsedIngredient, ParsedSection, ParsedTimer, Quantity, SectionBlock };
