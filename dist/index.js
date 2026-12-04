@@ -3427,13 +3427,36 @@ var cooklangHandlers = {
     return h("span", { class: "cooklang-temperature" }, node2.raw);
   }
 };
-function convertBlockChildren(block) {
-  const converted = toHast(block.mdastNode, { handlers: cooklangHandlers });
-  if (converted.type === "root") return converted.children;
-  return [converted];
+function convertRecipe(recipe) {
+  const blocks = recipe.sections.flatMap((section) => section.blocks);
+  const blockChildren = /* @__PURE__ */ new Map();
+  const handlers2 = {
+    ...cooklangHandlers,
+    cooklangBlock(state, node2) {
+      blockChildren.set(blocks[node2.blockIndex], state.all(node2));
+      return void 0;
+    }
+  };
+  const root2 = {
+    type: "root",
+    children: [
+      ...blocks.map(
+        (block, blockIndex) => ({
+          type: "cooklangBlock",
+          blockIndex,
+          children: [block.mdastNode]
+        })
+      ),
+      ...recipe.footnoteDefinitions
+    ]
+  };
+  const converted = toHast(root2, { handlers: handlers2 });
+  const footnotes = converted.type === "root" ? converted.children.find(
+    (child) => child.type === "element" && child.properties["dataFootnotes"] !== void 0
+  ) : void 0;
+  return { blockChildren, footnotes };
 }
-function renderBlock(block, stepNum) {
-  const children = convertBlockChildren(block);
+function renderBlock(block, children, stepNum) {
   if (stepNum !== null) {
     const first = children[0];
     if (first && first.type === "element") {
@@ -3629,6 +3652,7 @@ function buildRecipeHast(recipe, frontmatter, locale) {
   });
   if (hasAnyIngredients)
     ingredientsNodes.unshift(h("h2", { id: "ingredients" }, labels.ingredients));
+  const { blockChildren, footnotes } = convertRecipe(recipe);
   const instructionsNodes = [
     h("h2", { id: "instructions" }, labels.instructions)
   ];
@@ -3640,9 +3664,10 @@ function buildRecipeHast(recipe, frontmatter, locale) {
     let stepNum = 1;
     for (const block of section.blocks) {
       const num = block.numbered ? stepNum++ : null;
-      instructionsNodes.push(renderBlock(block, num));
+      instructionsNodes.push(renderBlock(block, blockChildren.get(block) ?? [], num));
     }
   }
+  if (footnotes) instructionsNodes.push(footnotes);
   return [metaHast, ...cookwareNodes, ...ingredientsNodes, ...instructionsNodes];
 }
 
@@ -3681,6 +3706,7 @@ var CooklangTransformer = (_opts) => {
       const cooklangRemark = () => (tree, file) => {
         if (!isCooklangFile(file)) return;
         const sections = [{ name: null, blocks: [] }];
+        const footnoteDefinitions = [];
         let mode = "default";
         let duplicate = "new";
         for (const node2 of tree.children) {
@@ -3711,13 +3737,17 @@ var CooklangTransformer = (_opts) => {
           if (mode === "ingredients" && node2.type === "paragraph" && !hasDescendantOfType(node2, "cooklangIngredient")) {
             continue;
           }
+          if (node2.type === "footnoteDefinition") {
+            footnoteDefinitions.push(node2);
+            continue;
+          }
           const numbered = node2.type === "paragraph" && mode !== "text";
           sections.at(-1).blocks.push({ mdastNode: node2, numbered, mode });
         }
         if (sections[0]?.name === null && sections[0].blocks.length === 0 && sections.length > 1) {
           sections.shift();
         }
-        file.data.cooklang = { sections };
+        file.data.cooklang = { sections, footnoteDefinitions };
         tree.children = [];
       };
       return [cooklangRemark];
