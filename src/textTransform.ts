@@ -15,6 +15,8 @@
 const FRONTMATTER_RE = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/;
 const BLOCK_COMMENT_RE = /\[-[\s\S]*?-\]/g;
 const SECTION_HEADER_RE = /^=+\s*(.*?)\s*=*\s*$/;
+// A GFM table delimiter row (`|---|:--:|`), also inside a blockquote. Its `--` is not a comment.
+const TABLE_DELIMITER_ROW_RE = /^\s*(?:>\s*)*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$/;
 
 // Private-Use-Area codepoints are lexically inert to CommonMark/GFM/Obsidian, so
 // encoding cooklang syntax into these sentinels guarantees zero parsing ambiguity.
@@ -103,8 +105,8 @@ function transformBody(body: string): string {
   const lines = withoutBlockComments.split(/\r?\n/);
 
   const withoutComments = lines
-    .filter((line) => !line.trimStart().startsWith("--"))
-    .map((line) => stripInlineComment(line));
+    .filter((line) => TABLE_DELIMITER_ROW_RE.test(line) || !line.trimStart().startsWith("--"))
+    .map((line) => (TABLE_DELIMITER_ROW_RE.test(line) ? line : stripInlineComment(line)));
 
   const withSections = withoutComments.flatMap((line) => {
     const trimmed = line.trim();
