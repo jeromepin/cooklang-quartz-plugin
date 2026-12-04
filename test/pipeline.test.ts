@@ -132,6 +132,7 @@ describe("full pipeline — resilience to unrecognized upstream node types", () 
           ],
         },
       ],
+      footnoteDefinitions: [],
     };
 
     expect(() => buildRecipeHast(recipe, {}, "en")).not.toThrow();

@@ -1,5 +1,5 @@
 import type { PluggableList, Plugin } from "unified";
-import type { Root as MdastRoot, RootContent } from "mdast";
+import type { FootnoteDefinition, Root as MdastRoot, RootContent } from "mdast";
 import type { Root as HastRoot } from "hast";
 import type { VFile } from "vfile";
 import type { QuartzTransformerPlugin, BuildCtx } from "@quartz-community/types";
@@ -59,6 +59,7 @@ export const CooklangTransformer: QuartzTransformerPlugin<Partial<CooklangTransf
         if (!isCooklangFile(file)) return;
 
         const sections: ParsedSection[] = [{ name: null, blocks: [] }];
+        const footnoteDefinitions: FootnoteDefinition[] = [];
         let mode: ParseMode = "default";
         let duplicate: DuplicateMode = "new";
 
@@ -100,6 +101,11 @@ export const CooklangTransformer: QuartzTransformerPlugin<Partial<CooklangTransf
             continue;
           }
 
+          if (node.type === "footnoteDefinition") {
+            footnoteDefinitions.push(node);
+            continue;
+          }
+
           const numbered = node.type === "paragraph" && mode !== "text";
           sections.at(-1)!.blocks.push({ mdastNode: node, numbered, mode });
         }
@@ -109,7 +115,7 @@ export const CooklangTransformer: QuartzTransformerPlugin<Partial<CooklangTransf
           sections.shift();
         }
 
-        file.data.cooklang = { sections };
+        file.data.cooklang = { sections, footnoteDefinitions };
         tree.children = [];
       };
       return [cooklangRemark];

@@ -128,6 +128,29 @@ describe("buildRecipeHast — instructions", () => {
   });
 });
 
+describe("buildRecipeHast — footnotes", () => {
+  const body =
+    "Add @salt{1%g}[^a].\n\nStir[^b].\n\n[^a]: Fine salt.\n\n[^b]: Slowly, with a #spoon{}.";
+
+  it("numbers the references across steps", () => {
+    const html = render(body);
+    expect(html).toMatch(/id="user-content-fnref-a"[^>]*>1</);
+    expect(html).toMatch(/id="user-content-fnref-b"[^>]*>2</);
+  });
+
+  it("renders the definitions in one footnote list after the steps, not as steps", () => {
+    const html = render(body);
+    expect(html.match(/class="step-block/g)).toHaveLength(2);
+    expect(html).toMatch(/<section data-footnotes[^>]*>.*Fine salt\..*Slowly, with a/s);
+    expect(html.indexOf("data-footnotes")).toBeGreaterThan(html.indexOf("Stir"));
+    expect(html).toContain('<span class="cookware_ref">spoon</span>');
+  });
+
+  it("renders no footnote list without footnotes", () => {
+    expect(render("Add @salt{1%g}.")).not.toContain("data-footnotes");
+  });
+});
+
 describe("buildRecipeHast — i18n", () => {
   it("uses French labels when locale is fr", () => {
     const html = render("Add @sel{1%g}.", {}, "fr");
