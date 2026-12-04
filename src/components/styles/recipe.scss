@@ -147,6 +147,10 @@
     line-height: 1.6;
   }
 
+  &:has(> blockquote) {
+    border-left-color: transparent;
+  }
+
   &.text-step {
     border-left-color: transparent;
     background: transparent;
