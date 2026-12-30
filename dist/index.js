@@ -3247,6 +3247,7 @@ var en_US_default = {
       opt: "OPT",
       recipe: "RECIPE",
       source: "Source",
+      sourcePrefix: "Source: ",
       prep: "Prep",
       cook: "Cook",
       total: "Total"
@@ -3268,6 +3269,7 @@ var fr_default = {
       opt: "OPT",
       recipe: "RECETTE",
       source: "Source",
+      sourcePrefix: "Source : ",
       prep: "Pr\xE9paration",
       cook: "Cuisson",
       total: "Total"
@@ -3582,7 +3584,7 @@ function buildRecipeHast(recipe, frontmatter, locale) {
   const prepTime = frontmatter["prep time"];
   const cookTime = frontmatter["cook time"];
   const totalTime = frontmatter["time required"];
-  const source = frontmatter["source"];
+  const source = String(frontmatter["source"] ?? "").trim();
   const timeChips = [
     prepTime ? { label: labels.prep, value: prepTime } : null,
     cookTime ? { label: labels.cook, value: cookTime } : null,
@@ -3613,11 +3615,11 @@ function buildRecipeHast(recipe, frontmatter, locale) {
   }
   if (source) {
     metaChildren.push(
-      h(
+      /^https?:\/\//i.test(source) ? h(
         "a",
         { href: source, class: "recipe-source", target: "_blank", rel: "noopener noreferrer" },
         `${labels.source} \u2197`
-      )
+      ) : h("span", { class: "recipe-source" }, `${labels.sourcePrefix}${source}`)
     );
   }
   const metaHast = h("div", { class: "recipe-meta" }, metaChildren);
@@ -3678,7 +3680,7 @@ function buildRecipeHast(recipe, frontmatter, locale) {
 }
 
 // src/components/styles/recipe.scss
-var recipe_default = ".recipe-meta {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 1rem;\n  margin-bottom: 1.5rem;\n  padding: 0.75rem 1rem;\n  background-color: var(--light);\n  border: 1px solid var(--lightgray);\n  border-radius: 8px;\n}\n\n.servings-control {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  font-weight: 500;\n}\n\n.servings-btn {\n  width: 1.8rem;\n  height: 1.8rem;\n  border: 1px solid var(--lightgray);\n  background: var(--light);\n  color: var(--dark);\n  border-radius: 4px;\n  cursor: pointer;\n  font-size: 1rem;\n  line-height: 1;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  transition: background 0.15s;\n}\n.servings-btn:hover {\n  background: var(--lightgray);\n}\n\n#servings-display {\n  min-width: 1.5rem;\n  text-align: center;\n  font-weight: 700;\n}\n\n.recipe-time-chips {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 0.5rem;\n}\n\n.recipe-time-chip {\n  font-size: 0.85rem;\n  padding: 0.2rem 0.6rem;\n  background: var(--lightgray);\n  border-radius: 20px;\n}\n.recipe-time-chip .time-label {\n  font-weight: 600;\n  margin-right: 0.2rem;\n}\n\n.recipe-source {\n  font-size: 0.85rem;\n  margin-left: auto;\n  color: var(--secondary);\n}\n\n.cookware-list,\n.ing-list {\n  list-style: none;\n  padding: 0;\n  margin: 0 0 1rem;\n}\n\n.ing-list li {\n  display: flex;\n  justify-content: space-between;\n  align-items: baseline;\n  padding: 0.3rem 0;\n  border-bottom: 1px solid var(--lightgray);\n  gap: 1rem;\n}\n.ing-list li:last-child {\n  border-bottom: none;\n}\n\n.ingredient_modifiers {\n  font-size: 0.65rem;\n  font-weight: 700;\n  color: var(--gray);\n  letter-spacing: 0.05em;\n  margin-right: 0.35rem;\n  vertical-align: middle;\n}\n.ingredient_modifiers.recipe-badge {\n  color: var(--secondary);\n}\n\n.ing-qty {\n  display: flex;\n  align-items: baseline;\n  gap: 0.2rem;\n  white-space: nowrap;\n  font-weight: 500;\n  flex-shrink: 0;\n}\n\n.unit {\n  color: var(--gray);\n  font-size: 0.9em;\n}\n\n.ing-prep {\n  font-style: italic;\n  color: var(--gray);\n  font-size: 0.9em;\n}\n\n.cookware-list li {\n  padding: 0.25rem 0;\n  border-bottom: 1px solid var(--lightgray);\n}\n.cookware-list li:last-child {\n  border-bottom: none;\n}\n\n.cw-qty {\n  color: var(--gray);\n  font-size: 0.9em;\n  margin-left: 0.25rem;\n}\n\n.step-block {\n  margin: 0 0 0.6rem;\n  padding: 0.6rem 0.9rem;\n  background: var(--light);\n  border-left: 3px solid var(--lightgray);\n  border-radius: 0 4px 4px 0;\n}\n.step-block p {\n  margin: 0;\n  line-height: 1.6;\n}\n.step-block:has(> blockquote) {\n  border-left-color: transparent;\n}\n.step-block.text-step {\n  border-left-color: transparent;\n  background: transparent;\n  padding-left: 0;\n}\n\n.step-num {\n  font-weight: 700;\n  margin-right: 0.35rem;\n  color: var(--secondary);\n}\n\n.ingredient_ref {\n  color: var(--secondary);\n  font-weight: 500;\n}\n\n.cookware_ref {\n  color: var(--tertiary);\n  font-style: italic;\n}\n\n.timer_ref {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.2rem;\n  font-weight: 500;\n  color: var(--dark);\n  background: var(--lightgray);\n  padding: 0.05rem 0.45rem;\n  border-radius: 4px;\n  font-size: 0.9em;\n}\n\n.cooklang-temperature {\n  font-weight: 500;\n}\n\n.recipe-link {\n  font-weight: 500;\n}";
+var recipe_default = ".recipe-meta {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 1rem;\n  margin-bottom: 1.5rem;\n  padding: 0.75rem 1rem;\n  background-color: var(--light);\n  border: 1px solid var(--lightgray);\n  border-radius: 8px;\n}\n\n.servings-control {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  font-weight: 500;\n}\n\n.servings-btn {\n  width: 1.8rem;\n  height: 1.8rem;\n  border: 1px solid var(--lightgray);\n  background: var(--light);\n  color: var(--dark);\n  border-radius: 4px;\n  cursor: pointer;\n  font-size: 1rem;\n  line-height: 1;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  transition: background 0.15s;\n}\n.servings-btn:hover {\n  background: var(--lightgray);\n}\n\n#servings-display {\n  min-width: 1.5rem;\n  text-align: center;\n  font-weight: 700;\n}\n\n.recipe-time-chips {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 0.5rem;\n}\n\n.recipe-time-chip {\n  font-size: 0.85rem;\n  padding: 0.2rem 0.6rem;\n  background: var(--lightgray);\n  border-radius: 20px;\n}\n.recipe-time-chip .time-label {\n  font-weight: 600;\n  margin-right: 0.2rem;\n}\n\n.recipe-source {\n  font-size: 0.85rem;\n  margin-left: auto;\n}\n\na.recipe-source {\n  color: var(--secondary);\n}\n\n.cookware-list,\n.ing-list {\n  list-style: none;\n  padding: 0;\n  margin: 0 0 1rem;\n}\n\n.ing-list li {\n  display: flex;\n  justify-content: space-between;\n  align-items: baseline;\n  padding: 0.3rem 0;\n  border-bottom: 1px solid var(--lightgray);\n  gap: 1rem;\n}\n.ing-list li:last-child {\n  border-bottom: none;\n}\n\n.ingredient_modifiers {\n  font-size: 0.65rem;\n  font-weight: 700;\n  color: var(--gray);\n  letter-spacing: 0.05em;\n  margin-right: 0.35rem;\n  vertical-align: middle;\n}\n.ingredient_modifiers.recipe-badge {\n  color: var(--secondary);\n}\n\n.ing-qty {\n  display: flex;\n  align-items: baseline;\n  gap: 0.2rem;\n  white-space: nowrap;\n  font-weight: 500;\n  flex-shrink: 0;\n}\n\n.unit {\n  color: var(--gray);\n  font-size: 0.9em;\n}\n\n.ing-prep {\n  font-style: italic;\n  color: var(--gray);\n  font-size: 0.9em;\n}\n\n.cookware-list li {\n  padding: 0.25rem 0;\n  border-bottom: 1px solid var(--lightgray);\n}\n.cookware-list li:last-child {\n  border-bottom: none;\n}\n\n.cw-qty {\n  color: var(--gray);\n  font-size: 0.9em;\n  margin-left: 0.25rem;\n}\n\n.step-block {\n  margin: 0 0 0.6rem;\n  padding: 0.6rem 0.9rem;\n  background: var(--light);\n  border-left: 3px solid var(--lightgray);\n  border-radius: 0 4px 4px 0;\n}\n.step-block p {\n  margin: 0;\n  line-height: 1.6;\n}\n.step-block:has(> blockquote) {\n  border-left-color: transparent;\n}\n.step-block.text-step {\n  border-left-color: transparent;\n  background: transparent;\n  padding-left: 0;\n}\n\n.step-num {\n  font-weight: 700;\n  margin-right: 0.35rem;\n  color: var(--secondary);\n}\n\n.ingredient_ref {\n  color: var(--secondary);\n  font-weight: 500;\n}\n\n.cookware_ref {\n  color: var(--tertiary);\n  font-style: italic;\n}\n\n.timer_ref {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.2rem;\n  font-weight: 500;\n  color: var(--dark);\n  background: var(--lightgray);\n  padding: 0.05rem 0.45rem;\n  border-radius: 4px;\n  font-size: 0.9em;\n}\n\n.cooklang-temperature {\n  font-weight: 500;\n}\n\n.recipe-link {\n  font-weight: 500;\n}";
 
 // src/components/scripts/recipe.inline.ts
 var recipe_inline_default = 'function u(){let s=document.getElementById("servings-display");if(!s)return;let d=parseFloat(s.dataset.base??"1"),r=d;function o(e){if(Number.isInteger(e))return e;let t=Math.round(e*10)/10;return Number.isInteger(t),t}function l(e){let t=Math.round((r+e)*1e3)/1e3;if(t<=0)return;r=t,s.textContent=String(r);let n=r/d;document.querySelectorAll(".scalable-value").forEach(a=>{let c=parseFloat(a.dataset.base??"0");a.textContent=String(o(c*n))}),document.querySelectorAll(".scalable-range").forEach(a=>{let c=parseFloat(a.dataset.baseLow??"0"),i=parseFloat(a.dataset.baseHigh??"0");a.textContent=`${o(c*n)}-${o(i*n)}`})}document.querySelectorAll(".servings-btn[data-delta]").forEach(e=>{let t=parseFloat(e.dataset.delta??"0"),n=()=>l(t);e.addEventListener("click",n),window.addCleanup(()=>e.removeEventListener("click",n))})}document.addEventListener("nav",u);\n';
