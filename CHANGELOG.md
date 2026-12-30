@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `servings_label` frontmatter key: replaces the "Servings" label of the servings control.
+- `servings_step` frontmatter key: increment of the servings buttons (default 1).
 - Ingredient references follow cooklang-rs: `@&name{qty}` adds its quantity to the last
   earlier definition of `name` (across sections) instead of being dropped from the
   ingredient list. Quantities are grouped like cooklang-rs: same unit summed, metric

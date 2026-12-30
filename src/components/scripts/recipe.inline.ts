@@ -2,7 +2,7 @@ function initRecipe() {
   const display = document.getElementById("servings-display");
   if (!display) return;
 
-  const baseServings = parseInt(display.dataset.base ?? "1", 10);
+  const baseServings = parseFloat(display.dataset.base ?? "1");
   let currentServings = baseServings;
 
   function smartRound(n: number): number {
@@ -12,7 +12,11 @@ function initRecipe() {
   }
 
   function updateServings(delta: number) {
-    currentServings = Math.max(1, currentServings + delta);
+    // Rounded because fractional steps accumulate float errors.
+    const next = Math.round((currentServings + delta) * 1000) / 1000;
+    // A clamp to 1 would shift every later count: 50 → 1 → 51.
+    if (next <= 0) return;
+    currentServings = next;
     display!.textContent = String(currentServings);
 
     const factor = currentServings / baseServings;
@@ -30,7 +34,7 @@ function initRecipe() {
   }
 
   document.querySelectorAll<HTMLElement>(".servings-btn[data-delta]").forEach((btn) => {
-    const delta = parseInt(btn.dataset.delta ?? "0", 10);
+    const delta = parseFloat(btn.dataset.delta ?? "0");
     const handler = () => updateServings(delta);
     btn.addEventListener("click", handler);
     window.addCleanup(() => btn.removeEventListener("click", handler));
