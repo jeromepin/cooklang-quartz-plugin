@@ -11,6 +11,7 @@ export default {
       opt: "OPT",
       recipe: "RECIPE",
       source: "Source",
+      sourcePrefix: "Source: ",
       prep: "Prep",
       cook: "Cook",
       total: "Total",

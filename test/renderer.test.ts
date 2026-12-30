@@ -58,6 +58,17 @@ describe("buildRecipeHast — metadata row", () => {
     const html = render("Add @salt{1%tsp}.", { source: "https://example.com/recipe" });
     expect(html).toContain('<a href="https://example.com/recipe" class="recipe-source"');
   });
+
+  it("renders a source that is not a URL as plain text", () => {
+    const html = render("Add @sel{1%g}.", { source: "ma grand-mère" }, "fr");
+    expect(html).toContain('<span class="recipe-source">Source : ma grand-mère</span>');
+    expect(html).not.toContain("<a ");
+  });
+
+  it("omits the source when absent or empty", () => {
+    expect(render("Add @salt{1%tsp}.")).not.toContain("recipe-source");
+    expect(render("Add @salt{1%tsp}.", { source: null })).not.toContain("recipe-source");
+  });
 });
 
 describe("buildRecipeHast — cookware", () => {

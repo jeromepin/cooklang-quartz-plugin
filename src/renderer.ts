@@ -263,7 +263,7 @@ export function buildRecipeHast(
   const prepTime = frontmatter["prep time"] as string | undefined;
   const cookTime = frontmatter["cook time"] as string | undefined;
   const totalTime = frontmatter["time required"] as string | undefined;
-  const source = frontmatter["source"] as string | undefined;
+  const source = String(frontmatter["source"] ?? "").trim();
 
   const timeChips = [
     prepTime ? { label: labels.prep, value: prepTime } : null,
@@ -298,11 +298,13 @@ export function buildRecipeHast(
 
   if (source) {
     metaChildren.push(
-      h(
-        "a",
-        { href: source, class: "recipe-source", target: "_blank", rel: "noopener noreferrer" },
-        `${labels.source} ↗`,
-      ),
+      /^https?:\/\//i.test(source)
+        ? h(
+            "a",
+            { href: source, class: "recipe-source", target: "_blank", rel: "noopener noreferrer" },
+            `${labels.source} ↗`,
+          )
+        : h("span", { class: "recipe-source" }, `${labels.sourcePrefix}${source}`),
     );
   }
 

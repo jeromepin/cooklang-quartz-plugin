@@ -126,7 +126,7 @@ cook time: string # e.g. "12 minutes"
 time required: string # e.g. "162 minutes"
 tags: string | string[] # single string or list
 locale: string # e.g. "fr" — drives i18n labels
-source: string # URL to original recipe
+source: string # http(s) URL (shown as a link) or free text (shown as is, e.g. "my grandma")
 draft: boolean # draft flag
 ```
 
@@ -335,6 +335,7 @@ Section headings and UI strings are locale-aware via `frontmatter.locale`.
 | Optional badge               | OPT          | OPT            |
 | Recipe badge                 | RECETTE      | RECIPE         |
 | Source link label            | Source       | Source         |
+| Source text prefix           | `Source : `  | `Source: `     |
 | Prep time label              | Préparation  | Prep           |
 | Cook time label              | Cuisson      | Cook           |
 | Total time label             | Total        | Total          |
@@ -350,7 +351,7 @@ Add new locales in `src/i18n.ts` as a plain lookup map keyed by locale string.
 | `.servings-btn`         | button  | Increment/decrement button        |
 | `.recipe-time-chips`    | div     | Time badges row                   |
 | `.recipe-time-chip`     | span    | Individual time badge             |
-| `.recipe-source`        | a       | Source link                       |
+| `.recipe-source`        | a, span | Source link, or source text       |
 | `.ing-list`             | ul      | Ingredient list                   |
 | `.ing-list li`          | li      | Ingredient row                    |
 | `.ingredient_modifiers` | span    | OPT / RECIPE badge                |
