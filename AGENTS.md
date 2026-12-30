@@ -119,7 +119,8 @@ All known keys used in the consumer site:
 format: cooklang # required — triggers this plugin
 title: string # recipe title
 servings: number # base serving count
-servings_label: string # optional unit label (e.g. "madeleines")
+servings_label: string # optional unit label (e.g. "madeleines"), replaces the i18n servings label
+servings_step: number # optional increment of the − / + buttons, default 1 (e.g. 50 for a yield in grams)
 prep time: string # e.g. "150 minutes"
 cook time: string # e.g. "12 minutes"
 time required: string # e.g. "162 minutes"
@@ -295,11 +296,11 @@ All cooklang-rs extensions except "Source Name with URL metadata". In detail:
 - Scaling is **client-side JS** only (no SSR).
 - Base value stored in `data-base` attribute on `<span class="scalable-value">`.
 - Range values: `data-base-low` and `data-base-high` on `<span class="scalable-range">`.
-- Minimum servings: **1** (cannot decrement below 1).
+- Minimum servings: a decrement that would reach 0 or less is ignored, so the count stays aligned on `servings_step`.
 - Rounding: **smart** — integers stay integers; decimals rounded to 1 decimal place.
   - `Math.round(x * 10) / 10`, then check `Number.isInteger(result)`.
 - Servings display: `<span id="servings-display" data-base="N">N</span>`.
-- Buttons: `<button class="servings-btn" data-delta="-1">−</button>` / `data-delta="1"`.
+- Buttons: `<button class="servings-btn" data-delta="-1">−</button>` / `data-delta="1"`. The delta is `servings_step`.
 - JS must use `document.addEventListener('nav', ...)` and `window.addCleanup()` for Quartz SPA navigation.
 
 ### Wiki-Link Resolution

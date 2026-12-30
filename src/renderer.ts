@@ -244,6 +244,11 @@ function collectCookware(sections: ParsedSection[]): ParsedCookware[] {
   return cookware;
 }
 
+function parseServingsStep(raw: unknown): number {
+  const step = Number(raw);
+  return Number.isFinite(step) && step > 0 ? step : 1;
+}
+
 export function buildRecipeHast(
   recipe: CooklangRecipe,
   frontmatter: Record<string, unknown>,
@@ -253,6 +258,8 @@ export function buildRecipeHast(
 
   // --- Metadata row ---
   const servings = (frontmatter["servings"] as number | undefined) ?? 1;
+  const servingsLabel = (frontmatter["servings_label"] as string | undefined) ?? labels.servings;
+  const servingsStep = parseServingsStep(frontmatter["servings_step"]);
   const prepTime = frontmatter["prep time"] as string | undefined;
   const cookTime = frontmatter["cook time"] as string | undefined;
   const totalTime = frontmatter["time required"] as string | undefined;
@@ -266,10 +273,10 @@ export function buildRecipeHast(
 
   const metaChildren: ElementContent[] = [
     h("div", { class: "servings-control" }, [
-      h("span", labels.servings),
-      h("button", { class: "servings-btn", "data-delta": "-1" }, "−"),
+      h("span", servingsLabel),
+      h("button", { class: "servings-btn", "data-delta": String(-servingsStep) }, "−"),
       h("span", { id: "servings-display", "data-base": String(servings) }, String(servings)),
-      h("button", { class: "servings-btn", "data-delta": "1" }, "+"),
+      h("button", { class: "servings-btn", "data-delta": String(servingsStep) }, "+"),
     ]),
   ];
 

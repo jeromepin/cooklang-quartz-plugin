@@ -19,6 +19,28 @@ describe("buildRecipeHast — metadata row", () => {
     expect(html).toContain('data-delta="1"');
   });
 
+  it("uses servings_label instead of the locale label", () => {
+    const html = render("Add @sel{1%g}.", { servings: 500, servings_label: "grammes" }, "fr");
+    expect(html).toContain("<span>grammes</span>");
+    expect(html).not.toContain("Portions");
+  });
+
+  it("falls back to the locale label without servings_label", () => {
+    expect(render("Add @sel{1%g}.", {}, "fr")).toContain("<span>Portions</span>");
+  });
+
+  it("uses servings_step as the button increment", () => {
+    const html = render("Add @salt{1%tsp}.", { servings: 500, servings_step: 50 });
+    expect(html).toContain('data-delta="-50"');
+    expect(html).toContain('data-delta="50"');
+  });
+
+  it.each([0, -5, "abc", null])("falls back to a step of 1 for servings_step %s", (step) => {
+    const html = render("Add @salt{1%tsp}.", { servings_step: step });
+    expect(html).toContain('data-delta="-1"');
+    expect(html).toContain('data-delta="1"');
+  });
+
   it("renders time chips only for present frontmatter fields", () => {
     const html = render("Add @salt{1%tsp}.", { "prep time": "10 minutes" });
     expect(html).toContain('class="recipe-time-chips"');
